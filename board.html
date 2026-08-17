@@ -21,7 +21,10 @@ a{color:#ec3013}a:hover{color:#f3f2f2}
 ::selection{background:#ec3013;color:#fff}
 @keyframes livepulse{0%,100%{opacity:1}50%{opacity:.35}}
 @keyframes vsblink{0%,100%{opacity:1}45%{opacity:.18}}
-@keyframes bigline{0%,100%{background:rgba(236,48,19,.25)}50%{background:#ec3013}}
+@keyframes bigmatch{0%,100%{box-shadow:0 0 0 1px rgba(236,48,19,.12)}50%{box-shadow:0 0 0 3px rgba(236,48,19,.95)}}
+@keyframes redline{0%,100%{border-color:rgba(236,48,19,.2)}50%{border-color:#ec3013}}
+@keyframes goldline{0%,100%{border-color:rgba(232,180,74,.28)}50%{border-color:#e8b44a}}
+@keyframes goldglow{0%,100%{opacity:.32;text-shadow:none}50%{opacity:1;text-shadow:0 0 14px rgba(232,180,74,.85)}}
 
 /* --- deploy fixes: full-page shell (Design exports are canvas-sized) --- */
 html,body{margin:0;padding:0;height:100%;background:#0a0f16;overflow-x:hidden;-webkit-text-size-adjust:100%}
@@ -45,6 +48,55 @@ html,body{margin:0;padding:0;height:100%;background:#0a0f16;overflow-x:hidden;-w
   </sc-if>
 
   <sc-if value="{{ hasData }}" hint-placeholder-val="{{ true }}">
+      <sc-if value="{{ hasFeat }}" hint-placeholder-val="{{ false }}">
+      <div style="border:1px solid rgba(232,180,74,0.35);border-top:3px solid #e8b44a;padding:20px 26px;background:#0e141d">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px">
+          <div style="display:flex;align-items:center;gap:12px;min-width:0">
+            <span style="color:#e8b44a;font-size:22px;line-height:1;flex:none">&#9733;</span>
+            <span style="font-weight:900;font-style:italic;text-transform:uppercase;font-size:30px;line-height:1">{{ featName }}</span>
+          </div>
+          <span style="font-size:11px;letter-spacing:2px;color:#e8b44a;font-weight:700;flex:none">{{ featKicker }}</span>
+        </div>
+        <sc-if value="{{ featEmpty }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:14px;color:#5c6675;font-size:14px;letter-spacing:0.5px">No results yet</div>
+        </sc-if>
+        <div style="margin-top:18px;display:flex;flex-direction:column;gap:14px">
+          <sc-for list="{{ featTop }}" as="row" hint-placeholder-count="1">
+            <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:14px 20px;border:1px solid rgba(232,180,74,0.35);background:rgba(232,180,74,0.07)">
+              <span style="font-weight:900;font-style:italic;color:{{ row.rankColor }};font-size:22px;letter-spacing:2px">{{ row.rank }}</span>
+              <span style="font-weight:900;font-style:italic;text-transform:uppercase;font-size:34px;line-height:1.05;color:{{ row.nameColor }}">{{ row.name }}</span>
+              <span style="font-size:13px;color:#8b93a1;letter-spacing:1px">{{ row.meta }}</span>
+              <span style="font-weight:900;font-size:30px;color:{{ row.scoreColor }};line-height:1.1">{{ row.score }}</span>
+            </div>
+          </sc-for>
+          <sc-if value="{{ featHasSecond }}" hint-placeholder-val="{{ true }}">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+              <sc-for list="{{ featSecond }}" as="row" hint-placeholder-count="2">
+                <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:11px 16px;border:1px solid rgba(243,242,242,0.12);background:#111823">
+                  <span style="font-weight:900;font-style:italic;color:{{ row.rankColor }};font-size:16px">{{ row.rank }}</span>
+                  <span style="font-weight:800;text-transform:uppercase;font-size:22px;line-height:1.1;color:{{ row.nameColor }}">{{ row.name }}</span>
+                  <span style="font-size:11px;color:#8b93a1">{{ row.meta }}</span>
+                  <span style="font-weight:900;font-size:20px;color:{{ row.scoreColor }}">{{ row.score }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ featHasThird }}" hint-placeholder-val="{{ true }}">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+              <sc-for list="{{ featThird }}" as="row" hint-placeholder-count="2">
+                <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:9px 14px;border:1px solid rgba(243,242,242,0.10);background:#101620">
+                  <span style="font-weight:900;font-style:italic;color:{{ row.rankColor }};font-size:14px">{{ row.rank }}</span>
+                  <span style="font-weight:800;text-transform:uppercase;font-size:18px;line-height:1.1;color:{{ row.nameColor }}">{{ row.name }}</span>
+                  <span style="font-size:10px;color:#8b93a1">{{ row.meta }}</span>
+                  <span style="font-weight:900;font-size:17px;color:{{ row.scoreColor }}">{{ row.score }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+    </sc-if>
+
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px" ref="{{ gridRef }}">
       <sc-for list="{{ bPanels }}" as="p" hint-placeholder-count="3">
         <div style="border:1px solid rgba(243,242,242,0.12);border-top:2px solid #ec3013;padding:16px 18px;background:#0e141d;overflow:hidden;box-shadow:{{ p.shadow }};transition:box-shadow .5s ease">
@@ -59,13 +111,13 @@ html,body{margin:0;padding:0;height:100%;background:#0a0f16;overflow-x:hidden;-w
           <div style="display:flex;width:max-content;transform:scale({{ p.scale }}) translateX({{ p.tx }}px);transform-origin:0 0;transition:transform {{ p.dur }}s linear">
             <sc-for list="{{ p.cols }}" as="col" hint-placeholder-count="3">
               <sc-if value="{{ col.isRound }}" hint-placeholder-val="{{ true }}">
-                <div style="width:122px;flex:none;display:flex;flex-direction:column">
-                  <div style="height:20px;font-size:8.5px;letter-spacing:1.5px;color:#8b93a1;font-weight:700;text-transform:uppercase;text-align:center">{{ col.label }}</div>
+                <div style="width:122px;flex:none;display:flex;flex-direction:column;background:{{ col.colBg }};transition:background .5s ease">
+                  <div style="height:20px;font-size:8.5px;letter-spacing:1.5px;color:{{ col.labelColor }};font-weight:700;text-transform:uppercase;text-align:center;transition:color .5s ease">{{ col.label }}</div>
                   <div style="height:{{ p.h }}px;display:flex;flex-direction:column">
                     <sc-for list="{{ col.matches }}" as="m" hint-placeholder-count="2">
                       <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:2px 1px">
-                        <div style="background:#151d29;border:1px solid {{ m.border }};border-radius:5px;overflow:hidden">
-                          <div style="display:flex;justify-content:space-between;align-items:center;gap:3px;padding:3px 7px;font-size:10.5px;font-weight:{{ m.aWeight }};color:{{ m.aColor }};border-bottom:1px solid {{ m.divColor }};animation:{{ m.divAnim }}">
+                        <div style="background:#151d29;border:1px solid {{ m.border }};border-radius:5px;overflow:hidden;animation:{{ m.cardAnim }}">
+                          <div style="display:flex;justify-content:space-between;align-items:center;gap:3px;padding:3px 7px;font-size:10.5px;font-weight:{{ m.aWeight }};color:{{ m.aColor }};border-bottom:1px solid rgba(243,242,242,0.07)">
                             <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ m.aName }}</span>
                             <span style="flex:none;display:flex;gap:4px;align-items:center"><span style="color:#c8ccd4;font-weight:800;font-size:10px">{{ m.aScore }}</span><span style="color:#ec3013;font-weight:900">{{ m.aMark }}</span></span>
                           </div>
@@ -111,8 +163,8 @@ html,body{margin:0;padding:0;height:100%;background:#0a0f16;overflow-x:hidden;-w
             <sc-for list="{{ lb.rows }}" as="row" hint-placeholder-count="5">
               <div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(243,242,242,0.08)">
                 <span style="width:22px;font-weight:900;font-style:italic;color:{{ row.rankColor }};font-size:14px">{{ row.rank }}</span>
-                <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span style="font-weight:700;font-size:14px">{{ row.name }}</span><span style="font-size:10px;color:#8b93a1;margin-left:7px">{{ row.meta }}</span></span>
-                <span style="font-weight:900;font-size:14px;color:#ec3013;flex:none">{{ row.score }}</span>
+                <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><span style="font-weight:700;font-size:14px;color:{{ row.nameColor }}">{{ row.name }}</span><span style="font-size:10px;color:#8b93a1;margin-left:7px">{{ row.meta }}</span></span>
+                <span style="font-weight:900;font-size:14px;color:{{ row.scoreColor }};flex:none">{{ row.score }}</span>
               </div>
             </sc-for>
           </div>
@@ -129,16 +181,16 @@ html,body{margin:0;padding:0;height:100%;background:#0a0f16;overflow-x:hidden;-w
               <sc-for list="{{ feed }}" as="f" hint-placeholder-count="5">
                 <div style="border-bottom:1px solid rgba(243,242,242,0.08);padding-bottom:7px">
                   <div style="display:flex;justify-content:space-between;gap:8px">
-                    <span style="font-size:8.5px;letter-spacing:1.5px;color:#ec3013;font-weight:700;text-transform:uppercase">{{ f.comp }}</span>
+                    <span style="font-size:8.5px;letter-spacing:1.5px;color:{{ f.compColor }};font-weight:700;text-transform:uppercase">{{ f.comp }}</span>
                     <span style="font-size:9px;color:#5c6675;flex:none">{{ f.time }}</span>
                   </div>
-                  <div style="font-weight:700;font-size:11.5px;line-height:1.35;margin-top:2px">{{ f.title }}</div>
+                  <div style="font-weight:700;font-size:11.5px;line-height:1.35;margin-top:2px;color:{{ f.titleColor }}">{{ f.title }}</div>
                 </div>
               </sc-for>
             </sc-if>
             <sc-if value="{{ newsIsNext }}" hint-placeholder-val="{{ false }}">
               <sc-for list="{{ upNext }}" as="u" hint-placeholder-count="5">
-                <div style="border-bottom:1px solid {{ u.lineColor }};padding-bottom:7px">
+                <div style="border-top:{{ u.topW }}px solid {{ u.topColor }};animation:{{ u.topAnim }};padding-top:{{ u.topPad }}px;border-bottom:1px solid {{ u.lineColor }};padding-bottom:7px">
                   <div style="display:flex;justify-content:space-between;gap:8px">
                     <span style="font-size:8.5px;letter-spacing:1.5px;color:#ec3013;font-weight:700;text-transform:uppercase">{{ u.comp }}</span>
                     <span style="font-size:9px;color:#5c6675;flex:none">{{ u.round }}</span>
@@ -164,7 +216,7 @@ html,body{margin:0;padding:0;height:100%;background:#0a0f16;overflow-x:hidden;-w
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{}">
 class Component extends DCLogic {
-  state = { data: null, now: Date.now(), panelW: 0, offs: {}, focusIdx: -1, newsMode: 'latest', newsY: 0, newsDur: 0 };
+  state = { data: null, now: Date.now(), panelW: 0, offs: {}, focusIdx: -1, sweepCol: -1, newsMode: 'latest', newsY: 0, newsDur: 0 };
   LS = 'champion-app-v2';
   measure = () => {
     const el = this._grid; if (!el) return;
@@ -245,10 +297,23 @@ class Component extends DCLogic {
           }, dur * 1000 + 2500);
         }, 4000);
       } else {
-        // Bracket already fits end to end, so there's nothing to pan. Hold the
-        // highlight for the same beat so the rotation still visits it in turn.
-        k++;
-        this._ct = setTimeout(step, 7000);
+        // Bracket already fits end to end, so there is no travel to animate.
+        // Walk the round columns left to right instead — same left-to-right
+        // read as a pan, without zooming and clipping the tall first round.
+        const t = data.tournaments[i];
+        let c = 0;
+        const sweep = () => {
+          if (c >= t.rounds.length) {
+            this.setState({ sweepCol: -1 });
+            k++;
+            this._ct = setTimeout(step, 2500);
+            return;
+          }
+          this.setState({ sweepCol: c });
+          c++;
+          this._ct = setTimeout(sweep, 1400);
+        };
+        sweep();
       }
     };
     step();
@@ -327,7 +392,9 @@ class Component extends DCLogic {
     const t3 = { id: 'cod', name: 'Call of Duty', seeding: 'order', scored: false, entrants: cod, rounds: this.genBracket(cod, 'order') };
     this.playPicks(t3, [0, 0, 1, 1, 0], now - 5 * H);
     const competitions = [
-      { id: 'bench', name: 'Benchpress', unit: 'LBS', hasBW: true, board: [{ name: 'Moses Grant', bw: '224', score: '315' }, { name: 'Dre Whitfield', bw: '198', score: '295' }, { name: 'Tony Alvarez', bw: '205', score: '285' }, { name: 'Cal Whitaker', bw: '187', score: '275' }, { name: 'Ben Hastings', bw: '176', score: '255' }], updates: [{ ts: now - 2 * H, text: 'Moses Grant takes the lead with a 315 lb press. Finals round at 4 PM.' }, { ts: now - 6 * H, text: 'Qualifying open at the main stage — 3 attempts each.' }] },
+      { id: 'bench1823', name: 'Benchpress 18-23', unit: 'LBS', hasBW: true, dots: true, board: [{ name: 'Dre Whitfield', bw: '198', score: '295' }, { name: 'Ben Hastings', bw: '176', score: '255' }], updates: [{ ts: now - 6 * H, text: 'Qualifying open at the main stage — 3 attempts each.' }] },
+      { id: 'bench2445', name: 'Benchpress 24-45', unit: 'LBS', hasBW: true, dots: true, board: [{ name: 'Moses Grant', bw: '224', score: '315' }, { name: 'Tony Alvarez', bw: '205', score: '285' }], updates: [{ ts: now - 2 * H, text: 'Moses Grant takes the lead with a 315 lb press. Finals round at 4 PM.' }] },
+      { id: 'bench45', name: 'Benchpress 45+', unit: 'LBS', hasBW: true, dots: true, board: [{ name: 'Cal Whitaker', bw: '187', score: '275' }], updates: [{ ts: now - 5 * H, text: 'Masters flight lifts at 2 PM.' }] },
       { id: 'crucible', name: 'Crucible', unit: 'TIME', lowerBetter: true, board: [{ name: 'Isaiah Cole', score: '8:42' }, { name: 'Marcus Reed', score: '9:15' }, { name: 'Ty Renner', score: '9:58' }, { name: 'Omar Fields', score: '11:03' }], updates: [{ ts: now - 90 * 60000, text: 'Station 3 (rope climb) is live. Isaiah Cole sets the pace at 8:42.' }] },
       { id: 'wick', name: 'John Wick Challenge', unit: 'TIME', lowerBetter: true, board: [{ name: 'Ray Delgado', score: '1:42' }, { name: 'Jake Rollins', score: '1:58' }, { name: 'Kev Marsh', score: '2:07' }], updates: [{ ts: now - 40 * 60000, text: 'Ray Delgado sets the course record: 1:42. Heats continue through 6 PM.' }, { ts: now - 4 * H, text: 'Course walkthrough at the pavilion. Closed-course rules — eye protection required.' }] }
     ];
@@ -345,6 +412,7 @@ class Component extends DCLogic {
   parseScore(s) { const m = /^(\d+):(\d\d)/.exec(String(s)); if (m) return +m[1] * 60 + +m[2]; const f = parseFloat(s); return isNaN(f) ? null : f; }
   sortBoard(c) {
     const rows = [...(c.board || [])];
+    if (c.dots) return rows.sort((a, b) => (this.dots(b.bw, b.score) || -1) - (this.dots(a.bw, a.score) || -1));
     if (rows.every(r => this.parseScore(r.score) != null)) rows.sort((a, b) => c.lowerBetter ? this.parseScore(a.score) - this.parseScore(b.score) : this.parseScore(b.score) - this.parseScore(a.score));
     return rows;
   }
@@ -356,13 +424,36 @@ class Component extends DCLogic {
   }
   champion(t) { return t.rounds[t.rounds.length - 1][0].winner || null; }
   loser(m) { return m.winner === m.a ? m.b : m.a; }
-  scoreline(m) { if (m.sa == null || m.sb == null) return null; return m.winner === m.a ? m.sa + '–' + m.sb : m.sb + '–' + m.sa; }
+  LB_PER_KG = 2.20462262;
+  dots(bwLb, liftLb) {
+    const bwl = parseFloat(bwLb), lfl = parseFloat(liftLb);
+    if (!isFinite(bwl) || !isFinite(lfl) || bwl <= 0 || lfl <= 0) return null;
+    const x = bwl / this.LB_PER_KG, w = lfl / this.LB_PER_KG;
+    const d = -0.000001093 * x * x * x * x
+            + 0.0007391293 * x * x * x
+            - 0.1918759221 * x * x
+            + 24.0900756 * x
+            - 307.75076;
+    if (!(d > 0)) return null;
+    return Math.round(500 * w / d * 100) / 100;
+  }
+  dotsStr(bw, lift) { const v = this.dots(bw, lift); return v == null ? '—' : v.toFixed(2); }
+  isGoldUpdate(u) {
+    if (u && u.gold) return true;
+    const t = (u && u.text) || '';
+    return /^New leader: |^New fastest time: /.test(t) || / extends the lead — /.test(t);
+  }
+  scoreline(m) {
+    if (m.sa == null || m.sb == null) return null;
+    const a = parseFloat(m.sa), b = parseFloat(m.sb);
+    if (isFinite(a) && isFinite(b) && a !== b) return (a > b ? m.sa + '–' + m.sb : m.sb + '–' + m.sa);
+    return m.winner === m.a ? m.sa + '–' + m.sb : m.sb + '–' + m.sa;
+  }
   mv(m, big) {
     const playable = m.a && m.b && !m.winner;
     const hot = playable && big;
     return {
-      divColor: hot ? '#ec3013' : 'rgba(243,242,242,0.07)',
-      divAnim: hot ? 'bigline 2.6s ease-in-out infinite' : 'none',
+      cardAnim: hot ? 'bigmatch 2.4s ease-in-out infinite' : 'none',
       aName: m.a || (m.bye ? '—' : 'TBD'), bName: m.b || (m.bye ? 'BYE' : 'TBD'),
       aMark: m.winner && m.winner === m.a ? 'W' : '', bMark: m.winner && m.winner === m.b ? 'W' : '',
       aScore: m.sa != null ? m.sa : '', bScore: m.sb != null ? m.sb : '',
@@ -386,31 +477,69 @@ class Component extends DCLogic {
       const off = ov ? ov.off : g.staticOff;
       const cols = [];
       t.rounds.forEach((rd, r) => {
-        cols.push({ isRound: true, isConn: false, label: this.roundLabel(rd.length), matches: rd.map(m => this.mv(m, r >= t.rounds.length - 2)) });
+        const lit = this.state.focusIdx === i && this.state.sweepCol === r;
+        cols.push({ isRound: true, isConn: false, label: this.roundLabel(rd.length),
+          labelColor: lit ? '#ec3013' : '#8b93a1',
+          colBg: lit ? 'rgba(236,48,19,0.10)' : 'transparent',
+          matches: rd.map(m => this.mv(m, r >= t.rounds.length - 2)) });
         if (r < t.rounds.length - 1) cols.push({ isRound: false, isConn: true, cells: Array.from({ length: rd.length / 2 }, () => ({})) });
       });
       return { name: t.name, status: this.tStatus(t), champion: this.champion(t), cols, h: g.h, scale: g.scale, tx: -Math.round(off), dur: ov ? ov.dur : 3, outerH: Math.ceil((g.h + 20) * g.scale) + 2, shadow: this.state.focusIdx === i ? '0 0 0 2px rgba(236,48,19,0.55)' : 'none' };
     });
-    base.lBoards = data.competitions.map(c => ({
+    const lbRows = (c, n) => this.sortBoard(c).slice(0, n).map((r, i) => ({
+      rank: i + 1, name: r.name,
+      meta: c.dots ? ('BW ' + (r.bw || '—') + ' · LIFT ' + r.score + ' LBS') : (r.bw ? 'BW ' + r.bw : ''),
+      score: c.dots ? this.dotsStr(r.bw, r.score) + ' pts' : r.score,
+      rankColor: i === 0 ? '#e8b44a' : '#8b93a1',
+      nameColor: i === 0 ? '#e8b44a' : '#f3f2f2',
+      scoreColor: i === 0 ? '#e8b44a' : '#ec3013'
+    }));
+    const lbKicker = (c) => (c.board && c.board.length)
+      ? (c.dots ? 'TOP 5 · DOTS POINTS' : c.lowerBetter ? 'FASTEST · TOP 5' : 'TOP 5' + (c.unit && c.unit !== 'TIME' ? ' · ' + c.unit : ''))
+      : 'AWAITING RESULTS';
+
+    // The featured competition is promoted to a full-width panel at the top and
+    // dropped from the grid below, so it isn't shown twice.
+    const feat = data.featuredComp ? data.competitions.find(c => c.id === data.featuredComp) : null;
+    base.hasFeat = !!feat;
+    if (feat) {
+      base.featName = feat.name;
+      base.featKicker = feat.dots ? 'DOTS POINTS' : lbKicker(feat).replace('TOP 5 · ', '').replace('TOP 5', 'LEADERBOARD');
+      base.featEmpty = !(feat.board && feat.board.length);
+      const fr = lbRows(feat, 5);
+      base.featRows = fr;
+      base.featTop = fr.slice(0, 1);     // centred on its own line
+      base.featSecond = fr.slice(1, 3);  // 2 and 3
+      base.featThird = fr.slice(3, 5);   // 4 and 5
+      base.featHasSecond = fr.length > 1;
+      base.featHasThird = fr.length > 3;
+    }
+
+    base.lBoards = data.competitions.filter(c => !feat || c.id !== feat.id).map(c => ({
       name: c.name,
       empty: !(c.board && c.board.length),
-      kicker: (c.board && c.board.length) ? (c.lowerBetter ? 'FASTEST · TOP 5' : 'TOP 5' + (c.unit && c.unit !== 'TIME' ? ' · ' + c.unit : '')) : 'AWAITING RESULTS',
-      rows: this.sortBoard(c).slice(0, 5).map((r, i) => ({ rank: i + 1, name: r.name, meta: r.bw ? 'BW ' + r.bw : '', score: r.score, rankColor: i === 0 ? '#ec3013' : '#8b93a1' }))
+      kicker: lbKicker(c),
+      rows: lbRows(c, 5)
     }));
     const feed = [];
     data.tournaments.forEach(t => {
-      t.rounds.forEach(rd => rd.forEach(m => {
+      t.rounds.forEach((rd, r) => rd.forEach(m => {
         if (m.winner && !m.bye && m.ts) {
           const sl = this.scoreline(m);
-          feed.push({ ts: m.ts, comp: t.name, title: m.winner + ' def. ' + this.loser(m) + (sl ? ' · ' + sl : '') });
+          feed.push({ ts: m.ts, comp: t.name, gold: r >= t.rounds.length - 2,
+            title: m.winner + ' def. ' + this.loser(m) + ' · ' + this.roundLabel(rd.length) + (sl ? ' · ' + sl : '') });
         }
       }));
       const last = t.rounds[t.rounds.length - 1][0];
-      if (last.winner && last.ts) feed.push({ ts: last.ts + 1, comp: t.name, title: '🏆 ' + last.winner + ' wins it all' });
+      if (last.winner && last.ts) feed.push({ ts: last.ts + 1, comp: t.name, title: '🏆 ' + last.winner + ' wins it all', gold: true });
     });
-    data.competitions.forEach(c => c.updates.forEach(u => feed.push({ ts: u.ts, comp: c.name, title: u.text })));
+    data.competitions.forEach(c => c.updates.forEach(u => feed.push({ ts: u.ts, comp: c.name, title: u.text, gold: this.isGoldUpdate(u) })));
     feed.sort((a, b) => b.ts - a.ts);
-    base.feed = feed.slice(0, 14).map(f => ({ ...f, time: this.rel(f.ts) }));
+    base.feed = feed.slice(0, 14).map(f => ({
+      ...f, time: this.rel(f.ts),
+      titleColor: f.gold ? '#e8b44a' : '#f3f2f2',
+      compColor: f.gold ? '#e8b44a' : '#ec3013'
+    }));
 
     // Featured matches lead, then everything else that's ready to play,
     // finals first because that's what the room cares about.
@@ -423,9 +552,13 @@ class Component extends DCLogic {
       ups.push({
         comp: t.name, round: this.roundLabel(t.rounds[r].length),
         a: m.a, b: m.b, star: feat ? '\u2605' : '',
-        vsColor: big ? '#ec3013' : '#5c6675',
-        vsAnim: big ? 'vsblink 2.6s ease-in-out infinite' : 'none',
-        lineColor: big ? 'rgba(236,48,19,0.45)' : 'rgba(243,242,242,0.08)'
+        vsColor: big ? '#e8b44a' : '#5c6675',
+        vsAnim: big ? 'goldglow 2.4s ease-in-out infinite' : 'none',
+        lineColor: big ? 'rgba(232,180,74,0.35)' : 'rgba(243,242,242,0.08)',
+        topW: big ? 2 : 0,
+        topColor: big ? '#e8b44a' : 'transparent',
+        topAnim: big ? 'goldline 2.4s ease-in-out infinite' : 'none',
+        topPad: big ? 7 : 0
       });
     };
     data.tournaments.forEach(t => {

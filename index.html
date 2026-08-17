@@ -24,7 +24,10 @@ input:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px soli
 ::-webkit-scrollbar{height:5px;width:5px}::-webkit-scrollbar-thumb{background:#2a3546}
 @keyframes livepulse{0%,100%{opacity:1}50%{opacity:.35}}
 @keyframes vsblink{0%,100%{opacity:1}45%{opacity:.18}}
-@keyframes bigline{0%,100%{background:rgba(236,48,19,.25)}50%{background:#ec3013}}
+@keyframes bigmatch{0%,100%{box-shadow:0 0 0 1px rgba(236,48,19,.12)}50%{box-shadow:0 0 0 3px rgba(236,48,19,.95)}}
+@keyframes redline{0%,100%{border-color:rgba(236,48,19,.2)}50%{border-color:#ec3013}}
+@keyframes goldline{0%,100%{border-color:rgba(232,180,74,.28)}50%{border-color:#e8b44a}}
+@keyframes goldglow{0%,100%{opacity:.32;text-shadow:none}50%{opacity:1;text-shadow:0 0 14px rgba(232,180,74,.85)}}
 
 /* --- deploy fixes: full-page shell (Design exports are canvas-sized) --- */
 html,body{margin:0;padding:0;height:100%;background:#0a0f16;overflow-x:hidden;-webkit-text-size-adjust:100%}
@@ -113,14 +116,14 @@ html,body{margin:0;padding:0;height:100%;background:#0a0f16;overflow-x:hidden;-w
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;padding:0 16px">
         <sc-for list="{{ upNext }}" as="u" hint-placeholder-count="3">
-          <button onClick="{{ u.open }}" style="text-align:left;background:#151d29;border:1px solid rgba(243,242,242,0.12);border-top:2px solid #ec3013;padding:14px 16px;cursor:pointer;color:#f3f2f2">
+          <button onClick="{{ u.open }}" style="text-align:left;background:#151d29;border:1px solid rgba(243,242,242,0.12);border-top:2px solid {{ u.topColor }};animation:{{ u.topAnim }};padding:14px 16px;cursor:pointer;color:#f3f2f2">
             <div style="display:flex;justify-content:space-between;gap:8px">
               <span style="font-size:9px;letter-spacing:1.5px;color:#ec3013;font-weight:700;text-transform:uppercase">{{ u.comp }}</span>
               <span style="font-size:9px;letter-spacing:1.5px;color:#8b93a1;font-weight:700;text-transform:uppercase;flex:none">{{ u.round }}</span>
             </div>
             <div style="display:flex;align-items:center;gap:10px;margin-top:10px">
               <span style="flex:1;font-weight:900;font-style:italic;font-size:16px;text-transform:uppercase;line-height:1.15">{{ u.a }}</span>
-              <span style="flex:none;color:#ec3013;font-weight:900;font-size:11px">VS</span>
+              <span style="flex:none;color:{{ u.vsColor }};font-weight:900;font-size:11px;animation:{{ u.vsAnim }}">VS</span>
               <span style="flex:1;text-align:right;font-weight:900;font-style:italic;font-size:16px;text-transform:uppercase;line-height:1.15">{{ u.b }}</span>
             </div>
           </button>
@@ -143,12 +146,12 @@ html,body{margin:0;padding:0;height:100%;background:#0a0f16;overflow-x:hidden;-w
     </div>
     <div style="display:flex;flex-direction:column;gap:6px;padding:0 16px">
       <sc-for list="{{ feed }}" as="f" hint-placeholder-count="6">
-        <button onClick="{{ f.open }}" style="text-align:left;background:#11161f;border:1px solid rgba(243,242,242,0.08);padding:8px 12px;cursor:pointer;color:#f3f2f2;display:flex;flex-direction:column;gap:2px" style-hover="border-color:#ec3013">
+        <button onClick="{{ f.open }}" style="text-align:left;background:#11161f;border:1px solid rgba(243,242,242,0.08);border-left:3px solid {{ f.edge }};padding:8px 12px;cursor:pointer;color:#f3f2f2;display:flex;flex-direction:column;gap:2px" style-hover="border-color:#ec3013">
           <div style="display:flex;justify-content:space-between;gap:8px">
-            <span style="font-size:8.5px;letter-spacing:1.5px;color:#ec3013;font-weight:700;text-transform:uppercase">{{ f.comp }}</span>
+            <span style="font-size:8.5px;letter-spacing:1.5px;color:{{ f.compColor }};font-weight:700;text-transform:uppercase">{{ f.comp }}</span>
             <span style="font-size:9px;color:#5c6675;flex:none">{{ f.time }}</span>
           </div>
-          <div style="font-weight:700;font-size:12px;line-height:1.35">{{ f.title }}</div>
+          <div style="font-weight:700;font-size:12px;line-height:1.35;color:{{ f.titleColor }}">{{ f.title }}</div>
           <div style="font-size:10px;color:#8b93a1">{{ f.sub }}</div>
         </button>
       </sc-for>
@@ -214,12 +217,12 @@ html,body{margin:0;padding:0;height:100%;background:#0a0f16;overflow-x:hidden;-w
                       <div style="display:flex;justify-content:space-between;align-items:flex-end;margin:0 4px 3px">
                         <span style="font-size:8px;letter-spacing:1.5px;font-weight:800;color:#ec3013;text-transform:uppercase">{{ m.tag }}</span>
                         <sc-if value="{{ m.canPin }}" hint-placeholder-val="{{ false }}">
-                          <button onClick="{{ m.onPin }}" title="Feature on Home" style="background:none;border:none;color:{{ m.pinColor }};font-size:13px;cursor:pointer;padding:0;line-height:1">{{ m.pinLabel }}</button>
+                          <button onClick="{{ m.onPin }}" title="Feature on Home" style="background:none;border:none;color:{{ m.pinColor }};font-size:20px;cursor:pointer;padding:2px 8px;margin:-2px -6px -2px 0;line-height:1;min-width:36px;min-height:32px;display:flex;align-items:center;justify-content:flex-end;touch-action:manipulation">{{ m.pinLabel }}</button>
                         </sc-if>
                       </div>
                     </sc-if>
-                    <div style="background:#151d29;border:1px solid {{ m.border }};border-radius:6px;overflow:hidden">
-                      <div data-slot="{{ m.aSlot }}" draggable="{{ m.aDrag }}" onDragStart="{{ m.aDragStart }}" onDragOver="{{ dragOver }}" onDrop="{{ m.aDrop }}" onTouchStart="{{ m.aTouchStart }}" onTouchMove="{{ touchMove }}" onTouchEnd="{{ m.aTouchEnd }}" onClick="{{ m.onA }}" style="display:flex;justify-content:space-between;align-items:center;gap:4px;padding:7px 8px;font-size:11.5px;font-weight:{{ m.aWeight }};color:{{ m.aColor }};cursor:{{ m.cursor }};background:{{ m.aBg }};touch-action:{{ m.touchAction }};border-bottom:1px solid {{ m.divColor }};animation:{{ m.divAnim }}">
+                    <div style="background:#151d29;border:1px solid {{ m.border }};border-radius:6px;overflow:hidden;animation:{{ m.cardAnim }}">
+                      <div data-slot="{{ m.aSlot }}" draggable="{{ m.aDrag }}" onDragStart="{{ m.aDragStart }}" onDragOver="{{ dragOver }}" onDrop="{{ m.aDrop }}" onTouchStart="{{ m.aTouchStart }}" onTouchMove="{{ touchMove }}" onTouchEnd="{{ m.aTouchEnd }}" onClick="{{ m.onA }}" style="display:flex;justify-content:space-between;align-items:center;gap:4px;padding:7px 8px;font-size:11.5px;font-weight:{{ m.aWeight }};color:{{ m.aColor }};cursor:{{ m.cursor }};background:{{ m.aBg }};touch-action:{{ m.touchAction }};border-bottom:1px solid rgba(243,242,242,0.07)">
                         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ m.aName }}</span>
                         <span style="flex:none;display:flex;gap:5px;align-items:center"><span style="color:#c8ccd4;font-weight:800;font-size:11px">{{ m.aScore }}</span><span style="color:#ec3013;font-weight:900">{{ m.aMark }}</span></span>
                       </div>
@@ -267,11 +270,17 @@ html,body{margin:0;padding:0;height:100%;background:#0a0f16;overflow-x:hidden;-w
   <sc-if value="{{ isEventList }}" hint-placeholder-val="{{ false }}">
     <div style="display:flex;flex-direction:column;gap:10px;padding:16px">
       <sc-for list="{{ competitions }}" as="c" hint-placeholder-count="3">
-        <div style="position:relative">
-          <button onClick="{{ c.open }}" style="display:block;width:100%;box-sizing:border-box;text-align:left;background:#151d29;border:1px solid rgba(243,242,242,0.12);border-left:2px solid #ec3013;padding:16px;cursor:pointer;color:#f3f2f2">
-            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
-              <span style="font-weight:900;font-style:italic;text-transform:uppercase;font-size:17px">{{ c.name }}</span>
-              <span style="font-size:9px;letter-spacing:1.5px;color:#8b93a1;font-weight:700;flex:none">{{ c.tag }}</span>
+        <div data-comp-id="{{ c.id }}" style="display:flex;align-items:stretch;background:{{ c.dragBg }};border:1px solid {{ c.dragBorder }};border-left:2px solid #ec3013;transition:background .15s ease,border-color .15s ease">
+          <sc-if value="{{ adminOn }}" hint-placeholder-val="{{ false }}">
+            <button onPointerDown="{{ c.dragStart }}" title="Drag to reorder" style="flex:none;width:38px;background:rgba(243,242,242,0.04);border:none;border-right:1px solid rgba(243,242,242,0.08);color:#5c6675;font-size:17px;cursor:grab;touch-action:none;line-height:1">⋮⋮</button>
+          </sc-if>
+          <div onClick="{{ c.open }}" style="flex:1;min-width:0;box-sizing:border-box;text-align:left;padding:14px 16px;cursor:pointer;color:#f3f2f2">
+            <div style="display:flex;align-items:center;gap:9px">
+              <sc-if value="{{ adminOn }}" hint-placeholder-val="{{ false }}">
+                <button onClick="{{ c.feature }}" title="Feature on the big screen" style="flex:none;width:30px;height:30px;background:{{ c.featBg }};border:1px solid {{ c.featBorder }};color:{{ c.featColor }};font-size:15px;font-weight:800;cursor:pointer;border-radius:6px;line-height:1;padding:0">{{ c.featLabel }}</button>
+              </sc-if>
+              <span style="font-weight:900;font-style:italic;text-transform:uppercase;font-size:17px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ c.name }}</span>
+              <span style="font-size:9px;letter-spacing:1.5px;color:#8b93a1;font-weight:700;flex:none;margin-left:auto">{{ c.tag }}</span>
             </div>
             <sc-if value="{{ c.hasLeader }}" hint-placeholder-val="{{ true }}">
               <div style="margin-top:10px;font-size:8.5px;letter-spacing:1.5px;color:#ec3013;font-weight:700;text-transform:uppercase">{{ c.leaderKicker }}</div>
@@ -279,9 +288,11 @@ html,body{margin:0;padding:0;height:100%;background:#0a0f16;overflow-x:hidden;-w
             </sc-if>
             <div style="margin-top:8px;font-size:8.5px;letter-spacing:1.5px;color:#8b93a1;font-weight:700;text-transform:uppercase">{{ c.latestKicker }}</div>
             <div style="font-size:11.5px;color:#c8ccd4;margin-top:3px;line-height:1.4">{{ c.latest }}</div>
-          </button>
+          </div>
           <sc-if value="{{ adminOn }}" hint-placeholder-val="{{ false }}">
-            <button onClick="{{ c.remove }}" title="Remove competition" style="position:absolute;top:44px;right:12px;width:28px;height:28px;background:rgba(236,48,19,0.12);border:1px solid rgba(236,48,19,0.6);color:#ec3013;font-size:13px;font-weight:800;cursor:pointer;border-radius:6px">✕</button>
+            <div style="flex:none;display:flex;align-items:center;padding:0 12px 0 6px">
+              <button onClick="{{ c.remove }}" title="Remove competition" style="width:30px;height:30px;background:rgba(236,48,19,0.12);border:1px solid rgba(236,48,19,0.6);color:#ec3013;font-size:13px;font-weight:800;cursor:pointer;border-radius:6px;padding:0">✕</button>
+            </div>
           </sc-if>
         </div>
       </sc-for>
@@ -314,8 +325,8 @@ html,body{margin:0;padding:0;height:100%;background:#0a0f16;overflow-x:hidden;-w
             <sc-for list="{{ cBoard }}" as="row" hint-placeholder-count="5">
               <div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid rgba(243,242,242,0.07);background:{{ row.bg }}">
                 <span style="width:24px;font-weight:900;font-style:italic;color:{{ row.rankColor }};font-size:14px">{{ row.rank }}</span>
-                <span style="flex:1;min-width:0"><span style="font-weight:700;font-size:14px">{{ row.name }}</span><span style="font-size:10.5px;color:#8b93a1;margin-left:8px">{{ row.meta }}</span></span>
-                <span style="font-weight:900;font-size:14px;color:#ec3013;flex:none">{{ row.score }}</span>
+                <span style="flex:1;min-width:0"><span style="font-weight:700;font-size:14px;color:{{ row.nameColor }}">{{ row.name }}</span><span style="font-size:10.5px;color:#8b93a1;margin-left:8px">{{ row.meta }}</span></span>
+                <span style="font-weight:900;font-size:14px;color:{{ row.scoreColor }};flex:none">{{ row.score }}</span>
               </div>
             </sc-for>
           </div>
@@ -369,7 +380,7 @@ html,body{margin:0;padding:0;height:100%;background:#0a0f16;overflow-x:hidden;-w
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;pin&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;Champs26&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Admin&quot;}, &quot;showBanner&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Layout&quot;}}">
 class Component extends DCLogic {
-  state = { view: 'home', tId: null, cId: null, adminOn: false, pinOk: false, pinOpen: false, pinVal: '', pinError: false, entrantsText: '', newCompName: '', newCompType: 'timed', boardName: '', boardBw: '', boardScore: '', updateText: '', zoom: 0.85, confirm: null, tdragFrom: null, tOverId: null, data: null };
+  state = { view: 'home', tId: null, cId: null, adminOn: false, pinOk: false, pinOpen: false, pinVal: '', pinError: false, entrantsText: '', newCompName: '', newCompType: 'timed', boardName: '', boardBw: '', boardScore: '', updateText: '', zoom: 0.85, confirm: null, tdragFrom: null, tOverId: null, cDragId: null, cOverId: null, data: null };
 
   componentDidMount() {
     // Paint instantly from the local cache, then reconcile with the server.
@@ -475,7 +486,9 @@ class Component extends DCLogic {
     const t3 = { id: 'cod', name: 'Call of Duty', seeding: 'order', scored: false, entrants: cod, rounds: this.genBracket(cod, 'order') };
     this.playPicks(t3, [0, 0, 1, 1, 0], now - 5 * H);
     const competitions = [
-      { id: 'bench', name: 'Benchpress', unit: 'LBS', hasBW: true, board: [{ name: 'Moses Grant', bw: '224', score: '315' }, { name: 'Dre Whitfield', bw: '198', score: '295' }, { name: 'Tony Alvarez', bw: '205', score: '285' }, { name: 'Cal Whitaker', bw: '187', score: '275' }, { name: 'Ben Hastings', bw: '176', score: '255' }], updates: [{ ts: now - 2 * H, text: 'Moses Grant takes the lead with a 315 lb press. Finals round at 4 PM.' }, { ts: now - 6 * H, text: 'Qualifying open at the main stage — 3 attempts each.' }] },
+      { id: 'bench1823', name: 'Benchpress 18-23', unit: 'LBS', hasBW: true, dots: true, board: [{ name: 'Dre Whitfield', bw: '198', score: '295' }, { name: 'Ben Hastings', bw: '176', score: '255' }], updates: [{ ts: now - 6 * H, text: 'Qualifying open at the main stage — 3 attempts each.' }] },
+      { id: 'bench2445', name: 'Benchpress 24-45', unit: 'LBS', hasBW: true, dots: true, board: [{ name: 'Moses Grant', bw: '224', score: '315' }, { name: 'Tony Alvarez', bw: '205', score: '285' }], updates: [{ ts: now - 2 * H, text: 'Moses Grant takes the lead with a 315 lb press. Finals round at 4 PM.' }] },
+      { id: 'bench45', name: 'Benchpress 45+', unit: 'LBS', hasBW: true, dots: true, board: [{ name: 'Cal Whitaker', bw: '187', score: '275' }], updates: [{ ts: now - 5 * H, text: 'Masters flight lifts at 2 PM.' }] },
       { id: 'crucible', name: 'Crucible', unit: 'TIME', lowerBetter: true, board: [{ name: 'Isaiah Cole', score: '8:42' }, { name: 'Marcus Reed', score: '9:15' }, { name: 'Ty Renner', score: '9:58' }, { name: 'Omar Fields', score: '11:03' }], updates: [{ ts: now - 90 * 60000, text: 'Station 3 (rope climb) is live. Isaiah Cole sets the pace at 8:42.' }] },
       { id: 'wick', name: 'John Wick Challenge', unit: 'TIME', lowerBetter: true, board: [{ name: 'Ray Delgado', score: '1:42' }, { name: 'Jake Rollins', score: '1:58' }, { name: 'Kev Marsh', score: '2:07' }], updates: [{ ts: now - 40 * 60000, text: 'Ray Delgado sets the course record: 1:42. Heats continue through 6 PM.' }, { ts: now - 4 * H, text: 'Course walkthrough at the pavilion. Closed-course rules — eye protection required.' }] }
     ];
@@ -498,11 +511,85 @@ class Component extends DCLogic {
   }
   champion(t) { return t.rounds[t.rounds.length - 1][0].winner || null; }
   loser(m) { return m.winner === m.a ? m.b : m.a; }
-  scoreline(m) { if (m.sa == null || m.sb == null) return null; return m.winner === m.a ? m.sa + '–' + m.sb : m.sb + '–' + m.sa; }
+  scoreline(m) {
+    if (m.sa == null || m.sb == null) return null;
+    const a = parseFloat(m.sa), b = parseFloat(m.sb);
+    // Higher score leads regardless of which side won or which slot it sits in.
+    if (isFinite(a) && isFinite(b) && a !== b) return (a > b ? m.sa + '–' + m.sb : m.sb + '–' + m.sa);
+    return m.winner === m.a ? m.sa + '–' + m.sb : m.sb + '–' + m.sa;
+  }
 
   openT(id) { const t = this.state.data.tournaments.find(x => x.id === id); this.setState({ view: 'bracket', tId: id, entrantsText: t ? t.entrants.join('\n') : '' }); }
   openC(id) { this.setState({ view: 'event', cId: id }); }
 
+  // When scores are entered, they are the source of truth. Tapping the wrong
+  // name and then typing 21-7 the other way should advance the 21.
+  LB_PER_KG = 2.20462262;
+  dots(bwLb, liftLb) {
+    const bwl = parseFloat(bwLb), lfl = parseFloat(liftLb);
+    if (!isFinite(bwl) || !isFinite(lfl) || bwl <= 0 || lfl <= 0) return null;
+    const x = bwl / this.LB_PER_KG, w = lfl / this.LB_PER_KG;
+    const d = -0.000001093 * x * x * x * x
+            + 0.0007391293 * x * x * x
+            - 0.1918759221 * x * x
+            + 24.0900756 * x
+            - 307.75076;
+    if (!(d > 0)) return null;
+    return Math.round(500 * w / d * 100) / 100;
+  }
+  dotsStr(bw, lift) { const v = this.dots(bw, lift); return v == null ? '—' : v.toFixed(2); }
+  // A result is "gold" when it changes who is on top, or when it's a
+  // semifinal/final win. Older stored updates predate the flag, so the text
+  // prefixes written by addBoardRow are matched as a fallback.
+  // Pointer events rather than HTML5 drag-and-drop: the admin runs on a phone,
+  // where dragstart never fires.
+  compDragStart(id) {
+    return (e) => {
+      if (e.stopPropagation) e.stopPropagation();
+      if (e.preventDefault) e.preventDefault();
+      this.setState({ cDragId: id, cOverId: id });
+      const move = (ev) => {
+        const p = ev.touches ? ev.touches[0] : ev;
+        const el = document.elementFromPoint(p.clientX, p.clientY);
+        const host = el && el.closest ? el.closest('[data-comp-id]') : null;
+        const over = host ? host.getAttribute('data-comp-id') : null;
+        if (over && over !== this.state.cOverId) this.setState({ cOverId: over });
+        if (ev.cancelable) ev.preventDefault();
+      };
+      const up = () => {
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', up);
+        window.removeEventListener('pointercancel', up);
+        const from = this.state.cDragId, to = this.state.cOverId;
+        this.setState({ cDragId: null, cOverId: null });
+        if (from && to && from !== to) this.moveComp(from, to);
+      };
+      window.addEventListener('pointermove', move, { passive: false });
+      window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', up);
+    };
+  }
+  moveComp(fromId, toId) {
+    const data = this.state.data; if (!data) return;
+    const list = [...data.competitions];
+    const fi = list.findIndex(c => c.id === fromId), ti = list.findIndex(c => c.id === toId);
+    if (fi < 0 || ti < 0 || fi === ti) return;
+    const [item] = list.splice(fi, 1);
+    list.splice(ti, 0, item);
+    this.save({ ...data, competitions: list });
+  }
+  isGoldUpdate(u) {
+    if (u && u.gold) return true;
+    const t = (u && u.text) || '';
+    return /^New leader: |^New fastest time: / .test(t) || / extends the lead — /.test(t);
+  }
+  scoreWinner(cf) {
+    if (!cf || cf.kind !== 'advance') return cf ? cf.winner : null;
+    if (!cf.scored) return cf.winner;
+    const a = parseFloat(cf.sa), b = parseFloat(cf.sb);
+    if (!isFinite(a) || !isFinite(b) || a === b) return cf.winner;
+    return a > b ? cf.aName : cf.bName;
+  }
   matchView(t, r, i, m, s) {
     const playable = m.a && m.b && !m.winner;
     const hot = playable && r >= t.rounds.length - 2;
@@ -552,8 +639,7 @@ class Component extends DCLogic {
       aColor: m.a ? (m.winner && m.winner !== m.a ? '#5c6675' : '#f3f2f2') : '#5c6675',
       bColor: m.b ? (m.winner && m.winner !== m.b ? '#5c6675' : '#f3f2f2') : '#5c6675',
       border: playable ? 'rgba(236,48,19,0.55)' : 'rgba(243,242,242,0.1)',
-      divColor: hot ? '#ec3013' : 'rgba(243,242,242,0.07)',
-      divAnim: hot ? 'bigline 2.6s ease-in-out infinite' : 'none',
+      cardAnim: hot ? 'bigmatch 2.4s ease-in-out infinite' : 'none',
       tag, tagRow: !!(tag || canPin), canPin,
       pinLabel: pinned ? '★' : '☆', pinColor: pinned ? '#ec3013' : '#8b93a1',
       onPin: () => { t.featured = pinned ? null : { r, i }; this.save({ ...this.state.data }); },
@@ -598,7 +684,7 @@ class Component extends DCLogic {
       screenTitle: { home: 'Dashboard', brackets: 'Brackets', bracket: 'Bracket', events: 'Competitions', event: 'Competition' }[s.view],
       confirmOpen: !!cf,
       confirmTitle: cf ? (cf.kind === 'advance' ? 'Advance competitor' : cf.kind === 'swap' ? 'Match change' : 'Remove competition') : '',
-      confirmBody: cf ? (cf.kind === 'advance' ? cf.winner + ' wins over ' + cf.loserName + ' and moves to the next round.' : cf.kind === 'swap' ? 'Swap ' + cf.n1 + ' with ' + cf.n2 + '? This changes the matchups.' : 'Remove "' + cf.name + '" and all of its results? This cannot be undone.') : '',
+      confirmBody: cf ? (cf.kind === 'advance' ? this.scoreWinner(cf) + ' wins over ' + (this.scoreWinner(cf) === cf.aName ? cf.bName : cf.aName) + ' and moves to the next round.' : cf.kind === 'swap' ? 'Swap ' + cf.n1 + ' with ' + cf.n2 + '? This changes the matchups.' : 'Remove "' + cf.name + '" and all of its results? This cannot be undone.') : '',
       confirmScored: !!(cf && cf.kind === 'advance' && cf.scored),
       confirmAName: cf && cf.aName || '', confirmBName: cf && cf.bName || '',
       confirmSa: cf ? cf.sa : '', confirmSb: cf ? cf.sb : '',
@@ -613,7 +699,7 @@ class Component extends DCLogic {
         }
         const t = data.tournaments.find(x => x.id === s.tId); if (!t) { this.setState({ confirm: null }); return; }
         if (c.kind === 'advance') {
-          this.setWinner(t, c.r, c.i, c.winner, Date.now(), c.sa, c.sb);
+          this.setWinner(t, c.r, c.i, this.scoreWinner(c), Date.now(), c.sa, c.sb);
         } else {
           const mF = t.rounds[c.fr][c.fi], mT = t.rounds[c.tr][c.ti];
           const tmp = mF[c.fside]; mF[c.fside] = mT[c.tside]; mT[c.tside] = tmp;
@@ -644,27 +730,44 @@ class Component extends DCLogic {
 
     const feed = [];
     data.tournaments.forEach(t => {
-      t.rounds.forEach(rd => rd.forEach(m => {
+      t.rounds.forEach((rd, r) => rd.forEach(m => {
         if (m.winner && !m.bye && m.ts) {
           const sl = this.scoreline(m);
-          feed.push({ ts: m.ts, comp: t.name, title: m.winner + '  def.  ' + this.loser(m), sub: this.roundLabel(rd.length) + (sl ? ' · ' + sl : ''), open: () => this.openT(t.id) });
+          feed.push({ ts: m.ts, comp: t.name, title: m.winner + '  def.  ' + this.loser(m), sub: this.roundLabel(rd.length) + (sl ? ' · ' + sl : ''), gold: r >= t.rounds.length - 2, open: () => this.openT(t.id) });
         }
       }));
       const last = t.rounds[t.rounds.length - 1][0];
-      if (last.winner && last.ts) feed.push({ ts: last.ts + 1, comp: t.name, title: '🏆 ' + last.winner + ' wins it all', sub: 'Tournament champion', open: () => this.openT(t.id) });
+      if (last.winner && last.ts) feed.push({ ts: last.ts + 1, comp: t.name, title: '🏆 ' + last.winner + ' wins it all', sub: 'Tournament champion', gold: true, open: () => this.openT(t.id) });
     });
-    data.competitions.forEach(c => c.updates.forEach(u => feed.push({ ts: u.ts, comp: c.name, title: u.text, sub: 'Update', open: () => this.openC(c.id) })));
+    data.competitions.forEach(c => c.updates.forEach(u => feed.push({ ts: u.ts, comp: c.name, title: u.text, sub: this.isGoldUpdate(u) ? 'Lead change' : 'Update', gold: this.isGoldUpdate(u), open: () => this.openC(c.id) })));
     feed.sort((a, b) => b.ts - a.ts);
-    base.feed = feed.slice(0, 20).map(f => ({ ...f, time: this.rel(f.ts) }));
+    base.feed = feed.slice(0, 20).map(f => ({
+      ...f, time: this.rel(f.ts),
+      titleColor: f.gold ? '#e8b44a' : '#f3f2f2',
+      compColor: f.gold ? '#e8b44a' : '#ec3013',
+      edge: f.gold ? '#e8b44a' : 'rgba(243,242,242,0.08)'
+    }));
 
     const upNext = [];
     data.tournaments.forEach(t => {
       let pick = null;
-      if (t.featured) { const fm = (t.rounds[t.featured.r] || [])[t.featured.i]; if (fm && fm.a && fm.b && !fm.winner) pick = { m: fm, rd: t.rounds[t.featured.r] }; }
+      if (t.featured) { const fm = (t.rounds[t.featured.r] || [])[t.featured.i]; if (fm && fm.a && fm.b && !fm.winner) pick = { m: fm, rd: t.rounds[t.featured.r], ri: t.featured.r }; }
       if (!pick) {
-        for (const rd of t.rounds) { for (const m of rd) { if (m.a && m.b && !m.winner) { pick = { m, rd }; break; } } if (pick) break; }
+        for (let r = 0; r < t.rounds.length && !pick; r++) {
+          for (const m of t.rounds[r]) { if (m.a && m.b && !m.winner) { pick = { m, rd: t.rounds[r], ri: r }; break; } }
+        }
       }
-      if (pick) upNext.push({ comp: t.name, a: pick.m.a, b: pick.m.b, round: this.roundLabel(pick.rd.length), open: () => this.openT(t.id) });
+      if (pick) {
+        const big = pick.ri >= t.rounds.length - 2;
+        upNext.push({
+          comp: t.name, a: pick.m.a, b: pick.m.b, round: this.roundLabel(pick.rd.length),
+          topColor: big ? '#e8b44a' : '#ec3013',
+          topAnim: big ? 'goldline 2.4s ease-in-out infinite' : 'none',
+          vsColor: big ? '#e8b44a' : '#ec3013',
+          vsAnim: big ? 'goldglow 2.4s ease-in-out infinite' : 'none',
+          open: () => this.openT(t.id)
+        });
+      }
     });
     base.upNext = upNext;
     base.hasUpNext = base.upNext.length > 0;
@@ -674,6 +777,7 @@ class Component extends DCLogic {
       const sorted = this.sortBoard(c);
       const top = sorted[0];
       const label = c.lowerBetter ? 'Fastest: ' : 'Leader: ';
+      if (c.dots) return label + top.name + ' · ' + this.dotsStr(top.bw, top.score) + ' pts';
       return label + top.name + ' · ' + top.score + (c.unit && c.unit !== 'TIME' ? ' ' + c.unit : '');
     };
     base.allComps = [
@@ -701,14 +805,23 @@ class Component extends DCLogic {
       const sortedB = this.sortBoard(c);
       const top = sortedB[0];
       return {
-        name: c.name, tag: c.board && c.board.length ? (c.unit === 'TIME' ? 'TIMED' : (c.unit ? 'LEADERBOARD · ' + c.unit : 'LEADERBOARD')) : 'UPDATES',
+        name: c.name, tag: c.board && c.board.length ? (c.dots ? 'DOTS · POINTS' : c.unit === 'TIME' ? 'TIMED' : (c.unit ? 'LEADERBOARD · ' + c.unit : 'LEADERBOARD')) : 'UPDATES',
         hasLeader: !!top,
         leaderKicker: c.lowerBetter ? 'Fastest' : 'Leader',
-        leader: top ? top.name + ' · ' + top.score + (c.unit && c.unit !== 'TIME' ? ' ' + c.unit : '') : '',
+        leader: top ? (c.dots ? top.name + ' · ' + this.dotsStr(top.bw, top.score) + ' pts' : top.name + ' · ' + top.score + (c.unit && c.unit !== 'TIME' ? ' ' + c.unit : '')) : '',
         latestKicker: c.updates[0] ? 'Latest · ' + this.rel(c.updates[0].ts) : 'Latest',
         latest: c.updates[0] ? c.updates[0].text : 'No updates yet',
         open: () => this.openC(c.id),
-        remove: () => this.setState({ confirm: { kind: 'delcomp', cid: c.id, name: c.name } })
+        id: c.id,
+        dragStart: this.compDragStart(c.id),
+        dragBg: s.cOverId === c.id && s.cDragId !== c.id ? 'rgba(232,180,74,0.10)' : '#151d29',
+        dragBorder: s.cDragId === c.id ? 'rgba(232,180,74,0.8)' : (s.cOverId === c.id ? 'rgba(232,180,74,0.5)' : 'rgba(243,242,242,0.12)'),
+        remove: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.setState({ confirm: { kind: 'delcomp', cid: c.id, name: c.name } }); },
+        featLabel: data.featuredComp === c.id ? '\u2605' : '\u2606',
+        featColor: data.featuredComp === c.id ? '#e8b44a' : '#8b93a1',
+        featBorder: data.featuredComp === c.id ? 'rgba(232,180,74,0.7)' : 'rgba(243,242,242,0.25)',
+        featBg: data.featuredComp === c.id ? 'rgba(232,180,74,0.15)' : 'rgba(243,242,242,0.06)',
+        feature: (e) => { if (e && e.stopPropagation) e.stopPropagation(); this.save({ ...data, featuredComp: data.featuredComp === c.id ? null : c.id }); }
       };
     });
     base.newCompName = s.newCompName;
@@ -716,7 +829,8 @@ class Component extends DCLogic {
     const typeDefs = [
       { id: 'timed', label: 'Timed', hint: 'Timed — m:ss or seconds, fastest wins.', unit: 'TIME', lowerBetter: true },
       { id: 'weight', label: 'Weight', hint: 'Weight — pounds, highest wins.', unit: 'LBS', lowerBetter: false },
-      { id: 'count', label: 'Count', hint: 'Count — reps or points, most wins.', unit: 'REPS', lowerBetter: false }
+      { id: 'count', label: 'Count', hint: 'Count — reps or points, most wins.', unit: 'REPS', lowerBetter: false },
+      { id: 'dots', label: 'Bench · DOTS', hint: 'Bench — body weight and lift in lbs, ranked on DOTS points.', unit: 'LBS', lowerBetter: false, hasBW: true, dots: true }
     ];
     base.compTypes = typeDefs.map(td => ({
       label: td.label,
@@ -728,7 +842,7 @@ class Component extends DCLogic {
     base.addComp = () => {
       const name = s.newCompName.trim(); if (!name) return;
       const td = typeDefs.find(x => x.id === s.newCompType) || typeDefs[0];
-      const d = { ...data, competitions: [...data.competitions, { id: 'c' + Date.now(), name, unit: td.unit, lowerBetter: td.lowerBetter, board: [], updates: [] }] };
+      const d = { ...data, competitions: [...data.competitions, { id: 'c' + Date.now(), name, unit: td.unit, lowerBetter: td.lowerBetter, hasBW: !!td.hasBW, dots: !!td.dots, board: [], updates: [] }] };
       this.setState({ newCompName: '' }); this.save(d);
     };
 
@@ -786,19 +900,23 @@ class Component extends DCLogic {
     base.cBoard = []; base.cUpdates = [];
     if (c && s.view === 'event') {
       base.cName = c.name;
-      base.cSub = c.unit === 'TIME' ? 'Timed competition · fastest wins' : (c.hasBW ? 'Max bench · body weight recorded' : (c.unit === 'LBS' ? 'Weight competition · highest wins' : c.unit === 'REPS' ? 'Count competition · most wins' : 'Leaderboard competition'));
+      base.cSub = c.dots ? 'Max bench · ranked on DOTS points' : c.unit === 'TIME' ? 'Timed competition · fastest wins' : (c.hasBW ? 'Max bench · body weight recorded' : (c.unit === 'LBS' ? 'Weight competition · highest wins' : c.unit === 'REPS' ? 'Count competition · most wins' : 'Leaderboard competition'));
       base.cHasBoard = s.adminOn || (c.board && c.board.length > 0);
       base.cHasBW = !!c.hasBW;
       base.scorePlaceholder = c.unit === 'TIME' ? 'm:ss' : 'Score';
       const sorted = this.sortBoard(c).slice(0, 5);
       base.cBoard = sorted.map((row, i) => ({
         rank: i + 1, name: row.name,
-        meta: row.bw ? 'BW ' + row.bw + ' LBS' : '',
-        score: row.score + (c.unit && c.unit !== 'TIME' ? ' ' + c.unit : ''),
-        rankColor: i === 0 ? '#ec3013' : '#8b93a1',
-        bg: i === 0 ? 'rgba(236,48,19,0.08)' : 'transparent'
+        meta: c.dots ? ('BW ' + (row.bw || '—') + ' · LIFT ' + row.score + ' LBS')
+                     : (row.bw ? 'BW ' + row.bw + ' LBS' : ''),
+        score: c.dots ? this.dotsStr(row.bw, row.score) + ' pts'
+                      : row.score + (c.unit && c.unit !== 'TIME' ? ' ' + c.unit : ''),
+        rankColor: i === 0 ? '#e8b44a' : '#8b93a1',
+        nameColor: i === 0 ? '#e8b44a' : '#f3f2f2',
+        scoreColor: i === 0 ? '#e8b44a' : '#ec3013',
+        bg: i === 0 ? 'rgba(232,180,74,0.08)' : 'transparent'
       }));
-      base.cUpdates = c.updates.map(u => ({ time: this.rel(u.ts), text: u.text }));
+      base.cUpdates = c.updates.map(u => ({ time: this.rel(u.ts), text: u.text, color: this.isGoldUpdate(u) ? '#e8b44a' : '#c8ccd4' }));
       base.addBoardRow = () => {
         if (!s.boardName.trim() || !s.boardScore.trim()) return;
         const name = s.boardName.trim(), scoreVal = s.boardScore.trim();
@@ -817,14 +935,14 @@ class Component extends DCLogic {
         const after = this.sortBoard(c);
         const idx = after.indexOf(row);
         const prevIdx = before.indexOf(row.name);
-        const disp = scoreVal + (c.unit && c.unit !== 'TIME' ? ' ' + c.unit : '');
+        const disp = c.dots ? (this.dotsStr(row.bw, scoreVal) + ' pts (' + scoreVal + ' LBS)') : scoreVal + (c.unit && c.unit !== 'TIME' ? ' ' + c.unit : '');
         let text = null;
         if (idx === 0 && prevIdx !== 0) text = (c.lowerBetter ? 'New fastest time: ' : 'New leader: ') + row.name + ' · ' + disp;
         else if (idx === 0 && prevIdx === 0) text = row.name + ' extends the lead — ' + disp;
         else if (idx < 5 && prevIdx === -1) text = row.name + ' enters the top 5 — #' + (idx + 1) + ' at ' + disp;
         else if (idx < 5 && idx < prevIdx) text = row.name + ' moves up to #' + (idx + 1) + ' at ' + disp;
         else if (idx < 5 && idx === prevIdx) text = row.name + ' improves to ' + disp + ' — holds #' + (idx + 1);
-        if (text) c.updates = [{ ts: Date.now(), text, auto: true }, ...c.updates];
+        if (text) c.updates = [{ ts: Date.now(), text, auto: true, gold: idx === 0 }, ...c.updates];
         this.setState({ boardName: '', boardBw: '', boardScore: '' }); this.save({ ...data });
       };
       base.postUpdate = () => {
@@ -838,6 +956,10 @@ class Component extends DCLogic {
 
   sortBoard(c) {
     const rows = [...(c.board || [])];
+    if (c.dots) {
+      // Ranked on DOTS points, not raw weight. Unscorable rows sink.
+      return rows.sort((a, b) => (this.dots(b.bw, b.score) || -1) - (this.dots(a.bw, a.score) || -1));
+    }
     if (rows.every(r => this.parseScore(r.score) != null)) rows.sort((a, b) => c.lowerBetter ? this.parseScore(a.score) - this.parseScore(b.score) : this.parseScore(b.score) - this.parseScore(a.score));
     return rows;
   }
