@@ -475,7 +475,7 @@ class Component extends DCLogic {
       else if (!ChampSync.isOffline() && !ChampSync.demo()) ChampSync.push(this.state.data);
     });
 
-    // Pick up edits made from another device, unless we have unsent changes.
+    // Pick up edit s made from another device, unless we have unsent changes.
     this._poll = setInterval(() => {
       if (ChampSync.dirty()) return;
       ChampSync.pull().then((r) => { if (r && r.data) this.setState({ data: r.data }); });
