@@ -1,4 +1,5 @@
-import { readState, writeState, backend } from './_store.js';
+import { readState, writeState, backend, backendVar,
+         hasQueue, peekSignups, drainSignups, restoreSignups, mergeSignups } from './_store.js';
 
 const MAX_BYTES = 512 * 1024;
 
@@ -13,10 +14,32 @@ function send(res, status, body) {
 export default async function handler(req, res) {
   try {
     if (req.method === 'GET') {
+      // /api/state?debug=1 reports which storage env vars the function can
+      // actually see. Names only, never values.
+      if (/[?&]debug=1/.test(req.url || '')) {
+        const seen = Object.keys(process.env)
+          .filter((k) => /REDIS|KV_|UPSTASH|BLOB|CHAMP_PIN/.test(k))
+          .filter((k) => (process.env[k] || '').length > 0)
+          .sort();
+        return send(res, 200, {
+          backend: backend(),
+          usingVar: backendVar(),
+          envVarsFound: seen,
+          hint: seen.length === 0
+            ? 'No storage env vars visible. They are not scoped to this environment, or the deployment predates them — redeploy.'
+            : 'If backend is still memory with vars listed, the deployed _store.js is an older copy.'
+        });
+      }
       const rec = await readState();
+      // Anyone sitting in the sign-up queue appears immediately, before an
+      // admin save has folded them into the stored state.
+      const pending = rec && rec.data && hasQueue() ? await peekSignups() : [];
+      const data = rec ? mergeSignups(rec.data, pending) : null;
       return send(res, 200, {
-        rev: rec ? rec.rev : 0,
-        data: rec ? rec.data : null,
+        // The revision moves when the queue does, so polling clients notice.
+        rev: rec ? rec.rev + (pending.length ? pending.length / 1000 : 0) : 0,
+        data,
+        pendingSignups: pending.length,
         backend: backend()
       });
     }
@@ -46,13 +69,25 @@ export default async function handler(req, res) {
       }
 
       const current = await readState();
+
+      // Fold the queue into this save so it stops living in two places. LPOP
+      // takes only what exists right now; anything arriving mid-save stays
+      // queued for the next one. Matching is by name, so an entry the admin
+      // already has in hand is not added twice.
+      const drained = hasQueue() ? await drainSignups() : [];
       const rec = {
         rev: (current ? current.rev : 0) + 1,
-        data: parsed.data,
+        data: mergeSignups(parsed.data, drained),
         updatedAt: new Date().toISOString()
       };
-      await writeState(rec);
-      return send(res, 200, { rev: rec.rev, updatedAt: rec.updatedAt });
+      try {
+        await writeState(rec);
+      } catch (err) {
+        // Put people back rather than dropping them on a failed write.
+        await restoreSignups(drained);
+        throw err;
+      }
+      return send(res, 200, { rev: rec.rev, updatedAt: rec.updatedAt, merged: drained.length });
     }
 
     res.setHeader('allow', 'GET, PUT, POST');
